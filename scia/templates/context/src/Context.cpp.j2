@@ -1,4 +1,10 @@
-#include "{{ ContextName }}Context.hpp"
+#include <application/composition/{{ ContextName }}Context.hpp>
+{% if needs_command_service %}
+#include <application/{{ ContextName }}CommandService.hpp>
+{% endif %}
 
-{{ ContextName }}Context::{{ ContextName }}Context() = default;
-{{ ContextName }}Context::~{{ ContextName }}Context() = default;
+{{ ContextName }}Context::{{ ContextName }}Context() {
+    // <wire:register-services>
+    // </wire:register-services>
+}
+

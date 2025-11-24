@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
-project({{ ContextName }}Context)
+project({{ ContextName }})
 
-add_library({{ ContextName }} STATIC)
-
-target_include_directories({{ ContextName }} PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+add_library({{ contextName }} STATIC
+    src/application/composition/{{ ContextName }}Context.cpp
+    include/application/composition/{{ ContextName }}Context.hpp
 )
+target_include_directories({{ contextName }} PUBLIC include)
