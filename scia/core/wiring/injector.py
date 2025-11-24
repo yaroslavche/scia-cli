@@ -1,26 +1,45 @@
+import re
 from pathlib import Path
-from scia.core.wiring.markers import INCLUDE_START, INCLUDE_END, WIRING_START, WIRING_END, find_block
 
 
-def inject_into_file(path: Path, includes: list = None, wiring: list = None):
+def inject_into_file(path: Path, block_id: str, lines: list[str]):
+    start_marker = f"// <wire:{block_id}>"
+    end_marker = f"// </wire:{block_id}>"
+
     text = path.read_text(encoding="utf-8")
-    new_text = text
-    if includes:
-        block = find_block(text, INCLUDE_START, INCLUDE_END)
-        insert = "\n".join(includes) + "\n"
-        if block:
-            s, e, _ = block
-            new_text = new_text[:s] + INCLUDE_START + "\n" + insert + INCLUDE_END + new_text[e:]
-        else:
-            new_text = insert + "\n" + new_text
-    if wiring:
-        text2 = new_text
-        block = find_block(text2, WIRING_START, WIRING_END)
-        insert2 = "\n".join(wiring) + "\n"
-        if block:
-            s, e, _ = block
-            new_text = text2[:s] + WIRING_START + "\n" + insert2 + WIRING_END + text2[e:]
-        else:
-            new_text = text2 + "\n" + insert2
+
+    pattern = re.compile(
+        re.escape(start_marker) + r"(.*?)" + re.escape(end_marker),
+        re.DOTALL
+    )
+
+    if not pattern.search(text):
+        return False
+
+    replacement = ""
+    if lines:
+        replacement = "\n".join(lines)
+
+    # замінюємо блок на контент без маркерів
+    new_text = pattern.sub(replacement, text)
+
     path.write_text(new_text, encoding="utf-8")
     return True
+
+
+def scan_and_inject(root: Path, block_id: str, lines: list[str]):
+    markers = [
+        f"// <wire:{block_id}>",
+        f"// </wire:{block_id}>"
+    ]
+
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except:
+            continue
+
+        if markers[0] in text and markers[1] in text:
+            inject_into_file(path, block_id, lines)

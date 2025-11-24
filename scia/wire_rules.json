@@ -1,0 +1,20 @@
+[
+  {
+    "id": "includes",
+    "mapping": {
+      "command": "#include <application/{name}CommandService.hpp>",
+      "query": "#include <application/{name}QueryService.hpp>",
+      "db": "#include <infrastructure/{name}Repository.hpp>",
+      "ui": "#include <ui/viewmodel/{name}ViewModel.hpp>"
+    }
+  },
+  {
+    "id": "register-services",
+    "mapping": {
+      "command": "registerService(new {name}CommandService());",
+      "query": "registerService(new {name}QueryService());",
+      "db": "registerRepository(new {name}Repository());",
+      "ui": "registerViewModel(new {name}ViewModel());"
+    }
+  }
+]

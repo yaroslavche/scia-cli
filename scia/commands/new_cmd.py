@@ -3,6 +3,8 @@ from pathlib import Path
 from scia.core.registry import Registry
 from scia.core.context_generator import ContextGenerator
 
+app = typer.Typer(help="Add new context")
+
 
 def new(
         name: str = typer.Argument(..., help="Bounded Context name, PascalCase"),

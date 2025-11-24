@@ -43,3 +43,11 @@ class Registry:
     def replace_all(self, data: Dict[str, Any]) -> None:
         self._data = {"contexts": data}
         self._save()
+
+    def scan_project(self, project_root: Path, pattern: str = "*Context.hpp"):
+        found = {}
+        for p in project_root.rglob(pattern):
+            context_name = p.stem.replace("Context", "")
+            found[context_name.lower()] = str(p.parent)
+        self.contexts = found
+        return list(found.keys())
