@@ -32,6 +32,6 @@ def wire(
         else:
             lines = []
 
-        scan_and_inject(project_root, block_id, lines)
+        scan_and_inject(project_root / context_name, block_id, lines)
 
-    typer.echo(f"[OK] Feature '{feature}' wired across project")
+    typer.echo(f"[OK] Feature '{feature}' wired in {project_root / context_name}")
