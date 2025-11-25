@@ -17,7 +17,7 @@ def new(
         output_path_prefix: str = typer.Option(".", "--out", help="Output path prefix for contexts")
 ):
     project_root = Path.cwd()
-    registry_path = Path(__file__).resolve().parent.parent / "registry.json"
+    registry_path = Path(__file__).resolve().parent.parent.parent / "scia_registry.json"
     registry = Registry(registry_path)
     gen = ContextGenerator(
         project_root,

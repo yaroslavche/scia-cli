@@ -16,9 +16,6 @@ class ContextGenerator:
     def generate(self, name: str, flags: dict) -> bool:
         context_data = {
             "ContextName": name,
-            "contextName": name[0].lower() + name[1:],
-            "lower_context_name": name.lower(),
-            "snake_case_context": self._camel_to_snake(name),
             "needs_command_service": flags.get("needs_command_service", True),
             "needs_query_service": flags.get("needs_query_service", True),
             "needs_database": flags.get("needs_database", True),
@@ -33,7 +30,7 @@ class ContextGenerator:
 
         success = True
         for output_rel_path, template_name in files_to_generate:
-            output_path = self.output_path_prefix / context_data["lower_context_name"] / output_rel_path
+            output_path = self.output_path_prefix / context_data["ContextName"] / output_rel_path
             output_dir = output_path.parent
             output_dir.mkdir(parents=True, exist_ok=True)
             try:
@@ -43,9 +40,3 @@ class ContextGenerator:
             except Exception as e:
                 success = False
         return success
-
-    def _camel_to_snake(self, name: str) -> str:
-        import re
-        name = name.replace(" ", "")
-        name = re.sub(r"(.)([A-Z][a-z]+)", r"\1_\2", name)
-        return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).lower()
