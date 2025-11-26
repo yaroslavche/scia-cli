@@ -1,0 +1,22 @@
+#pragma once
+
+#include <application/port/ILogger.hpp>
+#include <application/port/I{{ ContextName }}CommandService.hpp>
+#include <domain/repository/I{{ ContextName }}Repository.hpp>
+
+class {{ ContextName }}CommandService final : public I{{ ContextName }}CommandService
+{
+public:
+    explicit {{ ContextName }}CommandService(ILogger *logger, I{{ ContextName }}Repository *{{ contextName }}Repository)
+        : m_logger(logger)
+        , m_{{ contextName }}Repository({{ contextName }}Repository)
+    {}
+
+    ~{{ ContextName }}CommandService() override = default;
+    void execute(const Create{{ ContextName }}Command &command) override;
+    void execute(const Delete{{ ContextName }}Command &command) override;
+
+private:
+    ILogger *m_logger;
+    I{{ ContextName }}Repository *m_{{ contextName }}Repository;
+};

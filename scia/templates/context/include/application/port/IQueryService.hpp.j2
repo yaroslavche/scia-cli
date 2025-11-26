@@ -1,0 +1,13 @@
+#pragma once
+
+#include <application/dto/{{ ContextName }}Dto.hpp>
+#include <application/query/FindAll{{ ContextName }}Query.hpp>
+#include <application/query/FindById{{ ContextName }}Query.hpp>
+#include <vector>
+
+struct I{{ ContextName }}QueryService
+{
+    virtual ~I{{ ContextName }}QueryService() = default;
+    virtual std::vector<{{ ContextName }}Dto> findAll(const FindAll{{ ContextName }}Query &query) = 0;
+    virtual {{ ContextName }}Dto findById(const FindById{{ ContextName }}Query &query) = 0;
+};

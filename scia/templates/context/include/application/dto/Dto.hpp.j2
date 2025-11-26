@@ -1,0 +1,20 @@
+#pragma once
+
+#include <domain/aggregate/{{ ContextName }}.hpp>
+#include <string>
+
+struct {{ ContextName }}Dto
+{
+    long long id;
+    std::string name;
+
+    {{ ContextName }}Dto() = default;
+
+    [[nodiscard]] static {{ ContextName }}Dto from(const {{ ContextName }} &{{ contextName }})
+    {
+        {{ ContextName }}Dto dto;
+        dto.id = {{ contextName }}.id;
+        dto.name = {{ contextName }}.name;
+        return dto;
+    }
+};

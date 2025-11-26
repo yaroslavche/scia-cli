@@ -1,0 +1,22 @@
+#include <application/{{ ContextName }}CommandService.hpp>
+#include <application/{{ ContextName }}QueryService.hpp>
+#include <application/composition/{{ ContextName }}Context.hpp>
+#include <infrastructure/sqlite/Sqlite{{ ContextName }}Repository.hpp>
+
+I{{ ContextName }}CommandService *{{ ContextName }}Context::get{{ ContextName }}CommandService()
+{
+    return resolveDependency<I{{ ContextName }}CommandService, {{ ContextName }}CommandService>(
+        m_{{ contextName }}CommandService, m_logger, get{{ ContextName }}Repository());
+}
+
+I{{ ContextName }}QueryService *{{ ContextName }}Context::get{{ ContextName }}QueryService()
+{
+    return resolveDependency<I{{ ContextName }}QueryService, {{ ContextName }}QueryService>(
+        m_{{ contextName }}QueryService, m_logger, get{{ ContextName }}Repository());
+}
+
+I{{ ContextName }}Repository *{{ ContextName }}Context::get{{ ContextName }}Repository()
+{
+    return resolveDependency<I{{ ContextName }}Repository, Sqlite{{ ContextName }}Repository>(
+        m_{{ contextName }}Repository, m_logger, m_databaseConnection);
+}

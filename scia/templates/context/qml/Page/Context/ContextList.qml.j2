@@ -1,0 +1,28 @@
+import QtQuick 6.9
+import QtQuick.Controls 6.9
+import QtQuick.Layouts 6.9
+
+Page {
+    id: root
+    ScrollView {
+        id: scroller
+        anchors.fill: parent
+        clip: true
+        padding: 8
+
+        ColumnLayout {
+            id: list
+            anchors.fill: parent
+            width: scroller.width
+
+            Repeater {
+                model: {{ contextName }}ViewModel
+                delegate: {{ ContextName }} {
+                    {{ contextName }}: model
+                    width: list.width
+                    height: 20
+                }
+            }
+        }
+    }
+}

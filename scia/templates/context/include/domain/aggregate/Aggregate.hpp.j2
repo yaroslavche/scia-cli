@@ -1,0 +1,14 @@
+#pragma once
+
+#include <string>
+
+struct {{ ContextName }}
+{
+    long long id;
+    std::string name;
+
+    [[nodiscard]] {{ ContextName }}(const long long id, const std::string &name)
+        : id(id)
+        , name(name)
+    {}
+};

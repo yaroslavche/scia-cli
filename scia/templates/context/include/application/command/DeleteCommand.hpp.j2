@@ -1,0 +1,13 @@
+#pragma once
+
+#include <application/cqrs/ICommand.hpp>
+
+struct Delete{{ ContextName }}Command final : ICommand
+{
+    long long id;
+
+    Delete{{ ContextName }}Command() = default;
+    explicit Delete{{ ContextName }}Command(const long long id)
+        : id(id)
+    {}
+};

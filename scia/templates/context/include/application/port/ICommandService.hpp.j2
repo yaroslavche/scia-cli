@@ -1,0 +1,11 @@
+#pragma once
+
+#include <application/command/Create{{ ContextName }}Command.hpp>
+#include <application/command/Delete{{ ContextName }}Command.hpp>
+
+struct I{{ ContextName }}CommandService
+{
+    virtual ~I{{ ContextName }}CommandService() = default;
+    virtual void execute(const Create{{ ContextName }}Command &command) = 0;
+    virtual void execute(const Delete{{ ContextName }}Command &command) = 0;
+};

@@ -1,0 +1,94 @@
+#include <algorithm>
+#include <ui/viewmodel/{{ ContextName }}ViewModel.hpp>
+#include <QList>
+
+{{ ContextName }}ViewModel::{{ ContextName }}ViewModel(
+    ILogger *compositeLogger,
+    I{{ ContextName }}CommandService *{{ contextName }}CommandService,
+    I{{ ContextName }}QueryService *{{ contextName }}QueryService,
+    QObject *parent)
+    : QmlBaseViewModel(compositeLogger, parent)
+    , m_{{ contextName }}CommandService({{ contextName }}CommandService)
+    , m_{{ contextName }}QueryService({{ contextName }}QueryService)
+{}
+
+QHash<int, QByteArray> {{ ContextName }}ViewModel::getConcreteRoleNames() const
+{
+    QHash<int, QByteArray> roles;
+    roles[NameRole] = "name";
+    return roles;
+}
+
+QVariant {{ ContextName }}ViewModel::getConcreteData(const QmlBaseEntity *item, const int role) const
+{
+    const auto {{ contextName }} = qobject_cast<const Qml{{ ContextName }} *>(item);
+    if (!{{ contextName }}) {
+        qWarning()
+            << "{{ ContextName }}ViewModel::getConcreteData() - Failed to cast QmlBaseEntity to Qml{{ ContextName }}.";
+        return QVariant{};
+    }
+
+    switch (role) {
+    case IdRole:
+        return {{ contextName }}->id();
+    case NameRole:
+        return {{ contextName }}->name();
+    case Qt::DisplayRole:
+        return {{ contextName }}->name();
+    default:
+        qDebug() << "{{ ContextName }}ViewModel::getConcreteData() Unknown role:" << role;
+        return QVariant{};
+    }
+}
+
+void {{ ContextName }}ViewModel::concreteLoad()
+{
+    QList<QmlBaseEntity *> new{{ ContextName }}s;
+    try {
+        if (const auto {{ contextName }}s = m_{{ contextName }}QueryService->findAll(FindAll{{ ContextName }}Query());
+            !{{ contextName }}s.empty()) {
+            for (const auto &{{ contextName }} : {{ contextName }}s) {
+                new{{ ContextName }}s.append(new Qml{{ ContextName }}({{ contextName }}, this));
+            }
+        }
+    } catch (const std::exception &e) {
+        qWarning() << "Failed to load {{ contextName }}s from repository:" << e.what();
+        emit operationFailed(QString("Failed to load {{ contextName }}s: %1").arg(e.what()));
+    }
+    resetData(new{{ ContextName }}s);
+}
+
+void {{ ContextName }}ViewModel::create{{ ContextName }}(const QString &name)
+{
+    executeSafe([this, name]() {
+        m_{{ contextName }}CommandService->execute(Create{{ ContextName }}Command{name.toStdString()});
+        load();
+    });
+}
+
+void {{ ContextName }}ViewModel::delete{{ ContextName }}(const long long id)
+{
+    const auto it = std::ranges::find_if(m_data, [id](const QPointer<QmlBaseEntity> &item) {
+        if (const auto {{ contextName }} = qobject_cast<const Qml{{ ContextName }} *>(item.data())) {
+            return {{ contextName }}->id() == id;
+        }
+        return false;
+    });
+
+    if (it != m_data.end()) {
+        executeSafe([this, it, id]() {
+            const std::ptrdiff_t row = std::distance(m_data.begin(), it);
+            beginRemoveRows(QModelIndex(), static_cast<int>(row), static_cast<int>(row));
+            m_{{ contextName }}CommandService->execute(Delete{{ ContextName }}Command{id});
+            m_data.erase(it);
+            endRemoveRows();
+        });
+    } else {
+        executeSafe([this, id]() { m_{{ contextName }}CommandService->execute(Delete{{ ContextName }}Command{id}); });
+    }
+}
+
+Qml{{ ContextName }} *{{ ContextName }}ViewModel::get{{ ContextName }}ById(const long long id) const
+{
+    return getById<Qml{{ ContextName }}>(id);
+}

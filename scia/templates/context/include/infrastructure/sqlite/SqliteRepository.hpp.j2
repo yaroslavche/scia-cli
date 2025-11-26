@@ -1,0 +1,15 @@
+#pragma once
+
+#include <domain/repository/I{{ ContextName }}Repository.hpp>
+#include <infrastructure/sqlite/SqliteRepositoryBase.hpp>
+
+class Sqlite{{ ContextName }}Repository final : public SqliteRepositoryBase, public I{{ ContextName }}Repository
+{
+public:
+    explicit Sqlite{{ ContextName }}Repository(ILogger *logger, IDatabaseConnection *databaseConnection);
+
+    long long save(const {{ ContextName }} &{{ contextName }}) override;
+    void remove(long long id) override;
+    std::vector<{{ ContextName }}> findAll() override;
+    std::optional<{{ ContextName }}> findById(long long id) override;
+};

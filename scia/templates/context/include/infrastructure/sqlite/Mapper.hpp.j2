@@ -1,0 +1,9 @@
+#pragma once
+
+#include <domain/aggregate/{{ ContextName }}.hpp>
+#include <infrastructure/sqlite/RowReader.hpp>
+
+inline {{ ContextName }} map{{ ContextName }}(const RowReader &rowReader)
+{
+    return {{ ContextName }}{rowReader.getInt64("id"), rowReader.getText("name")};
+}

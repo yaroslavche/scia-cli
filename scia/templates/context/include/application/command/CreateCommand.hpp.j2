@@ -1,0 +1,14 @@
+#pragma once
+
+#include <application/cqrs/ICommand.hpp>
+#include <string>
+
+struct Create{{ ContextName }}Command final : ICommand
+{
+    std::string name;
+
+    Create{{ ContextName }}Command() = default;
+    explicit Create{{ ContextName }}Command(const std::string &name)
+        : name(name)
+    {}
+};

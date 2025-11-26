@@ -1,0 +1,21 @@
+#include <application/{{ ContextName }}QueryService.hpp>
+#include <ranges>
+
+std::vector<{{ ContextName }}Dto> {{ ContextName }}QueryService::findAll(const FindAll{{ ContextName }}Query &query)
+{
+    m_logger->trace("Loading ALL {{ ContextName }} from DB");
+    const auto result = m_{{ contextName }}Repository->findAll();
+    auto {{ contextName }}s = result | std::views::transform([](const auto &{{ contextName }}) {
+                       return {{ ContextName }}Dto::from({{ contextName }});
+                   });
+    return { {{ contextName }}s.begin(), {{ contextName }}s.end() };
+}
+
+{{ ContextName }}Dto {{ ContextName }}QueryService::findById(const FindById{{ ContextName }}Query &query)
+{
+    m_logger->trace("Loading {{ ContextName }} " + std::to_string(query.getId()) + " from DB");
+    if (const auto result = m_{{ contextName }}Repository->findById(query.getId())) {
+        return {{ ContextName }}Dto::from(*result);
+    }
+    return {};
+}

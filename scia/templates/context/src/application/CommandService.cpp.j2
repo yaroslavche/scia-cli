@@ -1,0 +1,15 @@
+#include <application/{{ ContextName }}CommandService.hpp>
+
+void {{ ContextName }}CommandService::execute(const Create{{ ContextName }}Command &command)
+{
+    auto {{ contextName }} = {{ ContextName }}{-1, command.name};
+    const auto id = m_{{ contextName }}Repository->save({{ contextName }});
+    {{ contextName }}.id = id;
+    m_logger->info("{{ ContextName }} created with id: " + std::to_string(id));
+}
+
+void {{ ContextName }}CommandService::execute(const Delete{{ ContextName }}Command &command)
+{
+    m_{{ contextName }}Repository->remove(command.id);
+    m_logger->info("{{ ContextName }} deleted with id: " + std::to_string(command.id));
+}

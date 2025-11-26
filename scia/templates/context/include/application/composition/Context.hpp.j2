@@ -1,0 +1,26 @@
+#pragma once
+
+#include <application/composition/BaseContext.hpp>
+#include <application/port/I{{ ContextName }}CommandService.hpp>
+#include <application/port/I{{ ContextName }}QueryService.hpp>
+#include <domain/repository/I{{ ContextName }}Repository.hpp>
+#include <memory>
+// <wire:includes>
+// </wire:includes>
+
+class {{ ContextName }}Context final : public BaseContext
+{
+public:
+    using BaseContext::BaseContext;
+    ~{{ ContextName }}Context() override = default;
+
+    I{{ ContextName }}CommandService *get{{ ContextName }}CommandService();
+    I{{ ContextName }}QueryService *get{{ ContextName }}QueryService();
+
+private:
+    I{{ ContextName }}Repository *get{{ ContextName }}Repository();
+
+    std::unique_ptr<I{{ ContextName }}Repository> m_{{ contextName }}Repository;
+    std::unique_ptr<I{{ ContextName }}CommandService> m_{{ contextName }}CommandService;
+    std::unique_ptr<I{{ ContextName }}QueryService> m_{{ contextName }}QueryService;
+};

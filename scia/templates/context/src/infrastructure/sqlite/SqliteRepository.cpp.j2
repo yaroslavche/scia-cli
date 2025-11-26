@@ -1,0 +1,33 @@
+#include <infrastructure/sqlite/{{ ContextName }}Mapper.hpp>
+#include <infrastructure/sqlite/ScopedTransaction.hpp>
+#include <infrastructure/sqlite/Sqlite{{ ContextName }}Repository.hpp>
+
+Sqlite{{ ContextName }}Repository::Sqlite{{ ContextName }}Repository(
+    ILogger *logger, IDatabaseConnection *databaseConnection)
+    : SqliteRepositoryBase(logger, databaseConnection)
+{}
+
+long long Sqlite{{ ContextName }}Repository::save(const {{ ContextName }} &{{ contextName }})
+{
+    ScopedTransaction tx(getDatabaseConnection());
+    const auto id = executeInsert("INSERT INTO {{ ContextName }} (name) VALUES (?);", {{ contextName }}.name);
+    tx.commit();
+    return id.value();
+}
+
+void Sqlite{{ ContextName }}Repository::remove(const long long id)
+{
+    ScopedTransaction tx(getDatabaseConnection());
+    executeDelete("DELETE FROM {{ ContextName }} WHERE id = ?;", id);
+    tx.commit();
+}
+
+std::vector<{{ ContextName }}> Sqlite{{ ContextName }}Repository::findAll()
+{
+    return find<{{ ContextName }}>("SELECT * FROM {{ ContextName }};", map{{ ContextName }});
+}
+
+std::optional<{{ ContextName }}> Sqlite{{ ContextName }}Repository::findById(const long long id)
+{
+    return findOne<{{ ContextName }}>("SELECT * FROM {{ ContextName }} WHERE id = ?;", map{{ ContextName }}, id);
+}

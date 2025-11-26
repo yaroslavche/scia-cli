@@ -1,0 +1,22 @@
+#pragma once
+
+#include <application/port/ILogger.hpp>
+#include <application/port/I{{ ContextName }}QueryService.hpp>
+#include <domain/repository/I{{ ContextName }}Repository.hpp>
+
+class {{ ContextName }}QueryService final : public I{{ ContextName }}QueryService
+{
+public:
+    explicit {{ ContextName }}QueryService(ILogger *logger, I{{ ContextName }}Repository *{{ contextName }}Repository)
+        : m_logger(logger)
+        , m_{{ contextName }}Repository({{ contextName }}Repository)
+    {}
+    ~{{ ContextName }}QueryService() override = default;
+
+    std::vector<{{ ContextName }}Dto> findAll(const FindAll{{ ContextName }}Query &query) override;
+    {{ ContextName }}Dto findById(const FindById{{ ContextName }}Query &query) override;
+
+private:
+    ILogger *m_logger;
+    I{{ ContextName }}Repository *m_{{ contextName }}Repository;
+};

@@ -1,0 +1,15 @@
+#pragma once
+
+#include <domain/aggregate/{{ ContextName }}.hpp>
+#include <optional>
+#include <vector>
+
+class I{{ ContextName }}Repository
+{
+public:
+    virtual ~I{{ ContextName }}Repository() = default;
+    virtual long long save(const {{ ContextName }} &{{ contextName }}) = 0;
+    virtual void remove(long long id) = 0;
+    virtual std::vector<{{ ContextName }}> findAll() = 0;
+    virtual std::optional<{{ ContextName }}> findById(long long id) = 0;
+};

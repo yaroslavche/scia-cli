@@ -1,0 +1,24 @@
+#pragma once
+
+#include <application/dto/{{ ContextName }}Dto.hpp>
+#include <ui/qml/QmlBaseEntity.hpp>
+
+class Qml{{ ContextName }} final : public QmlBaseEntity
+{
+    Q_OBJECT
+
+    Q_PROPERTY(QString name READ name NOTIFY nameChanged FINAL)
+
+public:
+    explicit Qml{{ ContextName }}(QObject *parent = nullptr);
+    explicit Qml{{ ContextName }}(const {{ ContextName }}Dto &{{ contextName }}, QObject *parent = nullptr);
+    Qml{{ ContextName }}(const Qml{{ ContextName }} &other, QObject *parent = nullptr);
+
+    [[nodiscard]] QString name() const { return m_name; }
+
+signals:
+    void nameChanged();
+
+private:
+    QString m_name;
+};

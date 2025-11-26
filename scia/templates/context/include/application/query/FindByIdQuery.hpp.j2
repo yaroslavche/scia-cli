@@ -1,0 +1,16 @@
+#pragma once
+
+#include <application/cqrs/IQuery.hpp>
+
+class FindById{{ ContextName }}Query final : public IQuery
+{
+public:
+    [[nodiscard]] explicit FindById{{ ContextName }}Query(const long long id)
+        : m_id(id)
+    {}
+
+    [[nodiscard]] long long getId() const { return m_id; }
+
+private:
+    long long m_id = 0;
+};

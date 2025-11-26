@@ -1,0 +1,22 @@
+#include <ui/viewmodel/Qml{{ ContextName }}.hpp>
+
+Qml{{ ContextName }}::Qml{{ ContextName }}(QObject *parent)
+    : QmlBaseEntity(parent)
+    , m_name("")
+{
+    m_id = -1;
+}
+
+Qml{{ ContextName }}::Qml{{ ContextName }}(const {{ ContextName }}Dto &{{ contextName }}, QObject *parent)
+    : QmlBaseEntity(parent)
+    , m_name(QString::fromStdString({{ contextName }}.name))
+{
+    m_id = {{ contextName }}.id;
+}
+
+Qml{{ ContextName }}::Qml{{ ContextName }}(const Qml{{ ContextName }} &other, QObject *parent)
+    : QmlBaseEntity(parent)
+    , m_name(other.m_name)
+{
+    m_id = other.m_id;
+}

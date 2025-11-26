@@ -1,0 +1,36 @@
+#pragma once
+
+#include <application/port/I{{ ContextName }}CommandService.hpp>
+#include <application/port/I{{ ContextName }}QueryService.hpp>
+#include <ui/viewmodel/QmlBaseViewModel.hpp>
+#include <ui/viewmodel/Qml{{ ContextName }}.hpp>
+
+class {{ ContextName }}ViewModel final : public QmlBaseViewModel
+{
+    Q_OBJECT
+
+public:
+    explicit {{ ContextName }}ViewModel(
+        ILogger *compositeLogger,
+        I{{ ContextName }}CommandService *{{ contextName }}CommandService,
+        I{{ ContextName }}QueryService *{{ contextName }}QueryService,
+        QObject *parent = nullptr);
+    ~{{ ContextName }}ViewModel() override = default;
+
+    Q_INVOKABLE void create{{ ContextName }}(const QString &name);
+    Q_INVOKABLE void delete{{ ContextName }}(long long id);
+    Q_INVOKABLE Qml{{ ContextName }} *get{{ ContextName }}ById(long long id) const;
+
+protected:
+    QHash<int, QByteArray> getConcreteRoleNames() const override;
+    QVariant getConcreteData(const QmlBaseEntity *item, int role) const override;
+    void concreteLoad() override;
+
+private:
+    I{{ ContextName }}CommandService *m_{{ contextName }}CommandService;
+    I{{ ContextName }}QueryService *m_{{ contextName }}QueryService;
+
+    enum {{ ContextName }}Roles {
+        NameRole = Qt::UserRole + 2,
+    };
+};
