@@ -1,27 +1,16 @@
-from pathlib import Path
-from scia.core.renderer import Renderer
-from scia.core.writer import FileWriter
+from scia.core.model.context_instance import ContextInstance
 
 
 class ContextGenerator:
-    def __init__(self, project_root: Path, registry, templates_path: Path = None, output_path_prefix: Path = None):
+    def __init__(self, project_root, registry, templates_path=None, output_path_prefix=None):
         self.project_root = project_root
         self.registry = registry
         self.templates_path = templates_path
         self.output_path_prefix = output_path_prefix or project_root
-        self.dry_run = False
-        self.renderer = Renderer(self.templates_path)
-        self.writer = FileWriter()
 
-    def generate(self, name: str, flags: dict) -> bool:
-        context_data = {
-            "ContextName": name,
-            "contextName": name[0].lower() + name[1:],
-            "needs_command_service": flags.get("needs_command_service", True),
-            "needs_query_service": flags.get("needs_query_service", True),
-            "needs_database": flags.get("needs_database", True),
-            "needs_ui": flags.get("needs_ui", True)
-        }
+    def build_instance(self, name: str, flags: dict) -> ContextInstance:
+        replace_map = {}
+        root = self.output_path_prefix
 
         files_to_generate = [
             (f"include/domain/aggregate/{name}.hpp",
@@ -34,7 +23,7 @@ class ContextGenerator:
             ("CMakeLists.txt", "context/CMakeLists.txt.j2"),
         ]
 
-        if context_data["needs_command_service"]:
+        if flags["needs_command_service"]:
             command_feature_files_to_generate = [
                 (f"include/application/command/Create{name}Command.hpp",
                  "context/include/application/command/CreateCommand.hpp.j2"),
@@ -49,7 +38,7 @@ class ContextGenerator:
             ]
             files_to_generate += command_feature_files_to_generate
 
-        if context_data["needs_query_service"]:
+        if flags["needs_query_service"]:
             query_feature_files_to_generate = [
                 (f"include/application/dto/{name}Dto.hpp",
                  "context/include/application/dto/Dto.hpp.j2"),
@@ -66,7 +55,7 @@ class ContextGenerator:
             ]
             files_to_generate += query_feature_files_to_generate
 
-        if context_data["needs_database"]:
+        if flags["needs_database"]:
             database_feature_files_to_generate = [
                 (f"include/infrastructure/sqlite/{name}Mapper.hpp",
                  "context/include/infrastructure/sqlite/Mapper.hpp.j2"),
@@ -77,7 +66,7 @@ class ContextGenerator:
             ]
             files_to_generate += database_feature_files_to_generate
 
-        if context_data["needs_ui"]:
+        if flags["needs_ui"]:
             ui_feature_files_to_generate = [
                 (f"include/ui/viewmodel/Qml{name}View.hpp",
                  "context/include/ui/viewmodel/QmlView.hpp.j2"),
@@ -90,16 +79,17 @@ class ContextGenerator:
             ]
             files_to_generate += ui_feature_files_to_generate
 
-        success = True
-        for output_rel_path, template_name in files_to_generate:
-            output_path = self.output_path_prefix / context_data["ContextName"] / output_rel_path
-            output_dir = output_path.parent
-            output_dir.mkdir(parents=True, exist_ok=True)
-            try:
-                # todo: add wire id queue and inject replace text in this method
-                content = self.renderer.render(template_name, context_data)
-                if not self.dry_run:
-                    self.writer.write(output_path, content, self.dry_run)
-            except Exception as e:
-                success = False
-        return success
+        replace_map["includes"] = [
+            f"#include <application/{name}CommandService.hpp>"
+        ]
+
+        replace_map["register-services"] = [
+            f"services.registerService<{name}CommandService>();"
+        ]
+
+        return ContextInstance(
+            name=name,
+            root=root,
+            files_to_generate=files_to_generate,
+            replace_map=replace_map
+        )

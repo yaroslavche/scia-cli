@@ -2,6 +2,7 @@ import typer
 from pathlib import Path
 from scia.core.registry import Registry
 from scia.core.context_generator import ContextGenerator
+from scia.core.generator import Generator
 
 app = typer.Typer(help="Add new context")
 
@@ -32,8 +33,9 @@ def new(
         "needs_database": db,
         "needs_ui": ui
     }
-    ok = gen.generate(name, flags)
-    if ok:
-        typer.echo(f"[OK] Context '{name}' generated")
-    else:
-        typer.echo(f"[FAILED] Context '{name}' not generated")
+    instance = gen.build_instance(name, flags)
+    core_gen = Generator(dry_run=dry_run, templates_path=templates_path)
+    files = core_gen.generate_instance(instance)
+    registry.add_context(name, {"path": str(instance.context_dir)})
+    typer.echo(f"[OK] Generated {len(files)} files for context {name}")
+
